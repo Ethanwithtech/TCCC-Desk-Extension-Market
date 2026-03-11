@@ -1,0 +1,336 @@
+import React, { useState } from 'react';
+import { Robot } from '../types';
+import { Info, Bot, Server, PlusCircle, Check, Settings as SettingsIcon, ExternalLink, ChevronRight, ChevronLeft } from 'lucide-react';
+
+interface DeskSmartSpacePageProps {
+  appState: {
+    isRobotEnabled: boolean;
+    selectedRobotType: 'internal' | 'external';
+    selectedRobotId: string;
+    externalRobots: Robot[];
+  };
+  setAppState: any;
+  onNavigateToExtensions: () => void;
+}
+
+const INTERNAL_ROBOTS: Robot[] = [
+  { id: 'int-1', name: '售前机器人', type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
+  { id: 'int-2', name: '售后机器人', type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
+  { id: 'int-3', name: '夜间值班', type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
+];
+
+export const DeskSmartSpacePage: React.FC<DeskSmartSpacePageProps> = ({
+  appState,
+  setAppState,
+  onNavigateToExtensions
+}) => {
+  const { isRobotEnabled, selectedRobotType, selectedRobotId, externalRobots } = appState;
+  
+  // Local state for external robot selection drill-down
+  const [viewLevel, setViewLevel] = useState<'providers' | 'instances'>('providers');
+  const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
+
+  const handleToggleEnabled = (enabled: boolean) => {
+    setAppState((prev: any) => ({ ...prev, isRobotEnabled: enabled }));
+  };
+
+  const handleSelectType = (type: 'internal' | 'external') => {
+    setAppState((prev: any) => ({ ...prev, selectedRobotType: type }));
+    // Reset internal to first if switching back
+    if (type === 'internal' && !selectedRobotId.startsWith('int-')) {
+       setAppState((prev: any) => ({ ...prev, selectedRobotId: 'int-1' }));
+    }
+  };
+
+  const handleSelectRobot = (id: string) => {
+    setAppState((prev: any) => ({ ...prev, selectedRobotId: id }));
+  };
+
+  // Group external robots logic
+  const providerGroups = externalRobots.reduce((acc, robot) => {
+    const key = robot.extensionId || 'unknown';
+    if (!acc[key]) {
+      acc[key] = {
+        name: robot.provider || '未知',
+        robots: []
+      };
+    }
+    acc[key].robots.push(robot);
+    return acc;
+  }, {} as Record<string, { name: string, robots: Robot[] }>);
+
+  const renderRobotSelection = () => {
+    if (!isRobotEnabled) return null;
+
+    return (
+      <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+        <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center">
+          <Bot size={20} className="mr-2 text-blue-600" />
+          机器人选择
+        </h2>
+        
+        <div className="flex space-x-6 border-b border-gray-100 mb-6">
+           <button
+              onClick={() => handleSelectType('internal')}
+              className={`pb-3 font-medium text-sm transition-colors ${selectedRobotType === 'internal' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+            >
+              内部机器人
+            </button>
+            <button
+              onClick={() => handleSelectType('external')}
+              className={`pb-3 font-medium text-sm transition-colors ${selectedRobotType === 'external' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+            >
+              第三方机器人
+            </button>
+        </div>
+
+        <div className="min-h-[200px]">
+           {selectedRobotType === 'internal' ? (
+             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+               {INTERNAL_ROBOTS.map(robot => (
+                 <div
+                   key={robot.id}
+                   onClick={() => handleSelectRobot(robot.id)}
+                   className={`
+                     p-4 rounded-lg border cursor-pointer flex items-center justify-between transition-all
+                     ${selectedRobotId === robot.id ? 'bg-blue-50 border-blue-200 shadow-sm' : 'bg-white border-gray-200 hover:border-blue-200 hover:bg-gray-50'}
+                   `}
+                 >
+                   <div className="flex items-center">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center mr-3 ${selectedRobotId === robot.id ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}`}>
+                        <Bot size={18} />
+                      </div>
+                      <span className={`text-sm font-medium ${selectedRobotId === robot.id ? 'text-blue-700' : 'text-gray-700'}`}>{robot.name}</span>
+                   </div>
+                   {selectedRobotId === robot.id && <div className="w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center"><Check size={12} className="text-white"/></div>}
+                 </div>
+               ))}
+             </div>
+           ) : (
+             <div>
+                {/* External Selection */}
+                {externalRobots.length === 0 ? (
+                   <div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed border-gray-200">
+                      <p className="text-gray-500 text-sm mb-4">暂无配置第三方机器人</p>
+                      <button 
+                        onClick={onNavigateToExtensions}
+                        className="px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 inline-flex items-center"
+                      >
+                        <PlusCircle size={16} className="mr-2" />
+                        前往扩展中心配置
+                      </button>
+                   </div>
+                ) : (
+                   <div className="grid grid-cols-1 gap-4">
+                      {/* View 1: Providers */}
+                      {viewLevel === 'providers' && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {Object.entries(providerGroups).map(([extId, group]: [string, { name: string, robots: Robot[] }]) => (
+                            <div
+                              key={extId}
+                              onClick={() => {
+                                setSelectedProviderId(extId);
+                                setViewLevel('instances');
+                              }}
+                              className="p-4 rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-sm cursor-pointer bg-white transition-all group"
+                            >
+                               <div className="flex items-center justify-between">
+                                  <div className="flex items-center">
+                                    <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center mr-4">
+                                       <Server size={20} />
+                                    </div>
+                                    <div>
+                                       <h3 className="font-bold text-gray-800">{group.name}</h3>
+                                       <p className="text-xs text-gray-500 mt-1">包含 {group.robots.length} 个实例</p>
+                                    </div>
+                                  </div>
+                                  <ChevronRight size={18} className="text-gray-300 group-hover:text-blue-500" />
+                               </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* View 2: Instances */}
+                      {viewLevel === 'instances' && selectedProviderId && (
+                         <div>
+                            <button 
+                              onClick={() => {
+                                setViewLevel('providers');
+                                setSelectedProviderId(null);
+                              }}
+                              className="mb-4 text-sm text-gray-500 hover:text-blue-600 flex items-center"
+                            >
+                               <ChevronLeft size={16} className="mr-1" /> 返回上一级
+                            </button>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                               {providerGroups[selectedProviderId].robots.map(robot => (
+                                 <div
+                                   key={robot.id}
+                                   onClick={() => handleSelectRobot(robot.id)}
+                                   className={`
+                                     p-4 rounded-lg border cursor-pointer flex items-center justify-between transition-all
+                                     ${selectedRobotId === robot.id ? 'bg-blue-50 border-blue-200 shadow-sm' : 'bg-white border-gray-200 hover:border-blue-200 hover:bg-gray-50'}
+                                   `}
+                                 >
+                                    <div className="flex items-center">
+                                      <div className={`w-8 h-8 rounded-full flex items-center justify-center mr-3 ${selectedRobotId === robot.id ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}`}>
+                                        <Bot size={18} />
+                                      </div>
+                                      <span className={`text-sm font-medium ${selectedRobotId === robot.id ? 'text-blue-700' : 'text-gray-700'}`}>{robot.name}</span>
+                                   </div>
+                                   {selectedRobotId === robot.id && <div className="w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center"><Check size={12} className="text-white"/></div>}
+                                 </div>
+                               ))}
+                            </div>
+                         </div>
+                      )}
+                   </div>
+                )}
+             </div>
+           )}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="p-8 bg-gray-50 min-h-screen">
+       <h1 className="text-2xl font-bold text-gray-800 mb-6">Desk智能空间</h1>
+
+       {/* 1. Robot Enable/Disable Status */}
+       <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
+          <div className="flex justify-between items-center">
+             <div>
+                <h2 className="text-lg font-bold text-gray-800 mb-1 flex items-center">
+                   <SettingsIcon size={20} className="mr-2 text-blue-600" />
+                   智能接待状态
+                </h2>
+                <p className="text-sm text-gray-500">控制机器人是否介入接待用户咨询</p>
+             </div>
+             
+             {/* Big Toggle Switch */}
+             <div className="bg-gray-100 p-1 rounded-lg flex">
+                <button
+                  onClick={() => handleToggleEnabled(true)}
+                  className={`px-6 py-2 rounded-md text-sm font-medium transition-all shadow-sm ${isRobotEnabled ? 'bg-white text-green-600 shadow' : 'text-gray-500 hover:text-gray-700'}`}
+                >
+                  已启用
+                </button>
+                <button
+                  onClick={() => handleToggleEnabled(false)}
+                  className={`px-6 py-2 rounded-md text-sm font-medium transition-all shadow-sm ${!isRobotEnabled ? 'bg-white text-red-500 shadow' : 'text-gray-500 hover:text-gray-700'}`}
+                >
+                  已停用
+                </button>
+             </div>
+          </div>
+       </div>
+
+       {/* 2. Robot Selection (Internal / External) */}
+       {renderRobotSelection()}
+
+       {/* 3. Chat Settings (Merged from ChatSettingsPage) */}
+       {isRobotEnabled && (
+         <div className="bg-white rounded-lg border border-gray-200 p-8 space-y-10">
+           
+           <div className="flex items-center mb-2 pb-4 border-b border-gray-100">
+             <Info size={18} className="text-blue-600 mr-2" />
+             <h2 className="font-bold text-lg text-gray-800">会话设置</h2>
+           </div>
+
+           {/* Welcome */}
+           <div className="grid grid-cols-12 gap-8">
+             <div className="col-span-3 pt-2">
+               <span className="text-gray-600 text-sm font-medium">欢迎语</span>
+             </div>
+             <div className="col-span-9 space-y-4">
+                <div className="flex items-center">
+                   <ToggleSwitch checked={true} />
+                </div>
+                
+                <div className="flex items-center space-x-6 text-sm">
+                   <label className="flex items-center cursor-pointer">
+                     <div className="w-4 h-4 rounded-full border-2 border-blue-600 mr-2 flex items-center justify-center">
+                       <div className="w-2 h-2 bg-blue-600 rounded-full" />
+                     </div>
+                     纯文本
+                   </label>
+                   <label className="flex items-center cursor-pointer text-gray-500">
+                     <div className="w-4 h-4 rounded-full border border-gray-300 mr-2" />
+                     富文本
+                   </label>
+                </div>
+
+                <textarea 
+                  className="w-full border border-gray-200 rounded-lg p-4 text-sm text-gray-700 bg-gray-50 focus:bg-white focus:border-blue-500 outline-none h-24 resize-none"
+                  defaultValue={`您好，欢迎咨询Desk智能客服！\n\n我是小Desk，专门为您解答产品功能、使用技巧和常见问题。`}
+                />
+             </div>
+           </div>
+
+           {/* Queuing */}
+           <div className="grid grid-cols-12 gap-8">
+             <div className="col-span-3 pt-2">
+               <span className="text-gray-600 text-sm font-medium">人工接入中</span>
+               <p className="text-xs text-gray-400 mt-1">接入人工客服中，系统自动发送的话术</p>
+             </div>
+             <div className="col-span-9 space-y-4">
+                <div className="flex items-center">
+                   <ToggleSwitch checked={true} />
+                </div>
+                <div className="w-full border border-gray-200 rounded-lg p-4 text-sm text-gray-700 bg-gray-50">
+                  等待中，请稍候
+                </div>
+             </div>
+           </div>
+
+           {/* Transfer Success */}
+           <div className="grid grid-cols-12 gap-8">
+             <div className="col-span-3 pt-2">
+               <span className="text-gray-600 text-sm font-medium">转人工成功</span>
+               <p className="text-xs text-gray-400 mt-1">转接人工成功后，系统自动发送的提示语</p>
+             </div>
+             <div className="col-span-9 space-y-4">
+                <div className="flex items-center">
+                   <ToggleSwitch checked={true} />
+                </div>
+                <div className="w-full border border-gray-200 rounded-lg p-4 text-sm text-gray-700 bg-gray-50">
+                  接入成功，${'{StaffNickName}'}为您服务
+                </div>
+                <p className="text-xs text-gray-400">您可以在此插入参数${'{StaffNickName}'}，该参数表示当前接待的客服昵称</p>
+             </div>
+           </div>
+
+           {/* Transfer Fail */}
+            <div className="grid grid-cols-12 gap-8">
+             <div className="col-span-3 pt-2">
+               <span className="text-gray-600 text-sm font-medium">转人工失败</span>
+               <p className="text-xs text-gray-400 mt-1">转接人工失败后，系统自动发送的提示语</p>
+             </div>
+             <div className="col-span-9 space-y-4">
+                <div className="flex items-center">
+                   <ToggleSwitch checked={true} />
+                </div>
+                <div className="w-full border border-gray-200 rounded-lg p-4 text-sm text-gray-700 bg-gray-50">
+                  您好！我是智能客服小Desk，您当前使用的是体验版Desk，暂未有转人工功能...
+                </div>
+             </div>
+           </div>
+           
+           <div className="pt-6 flex justify-end">
+              <button className="bg-blue-600 text-white px-8 py-2.5 rounded-full hover:bg-blue-700 font-medium shadow-sm transition-colors">
+                 保存所有配置
+              </button>
+           </div>
+         </div>
+       )}
+    </div>
+  );
+};
+
+const ToggleSwitch = ({checked}: {checked: boolean}) => (
+  <div className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors ${checked ? 'bg-blue-600' : 'bg-gray-300'}`}>
+    <div className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform ${checked ? 'translate-x-5' : ''}`}></div>
+  </div>
+);
