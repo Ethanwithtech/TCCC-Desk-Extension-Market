@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Smartphone, Layout, MessageCircle, Copy, Plus, X, Bot, Settings, Link, ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Image as ImageIcon, HelpCircle, ExternalLink, Info } from 'lucide-react';
 import { Robot, ChatSettingsProfile } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface UserConfigPageProps {
   robots: Robot[];
@@ -18,6 +19,7 @@ interface AppEntry {
 }
 
 export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProfiles }) => {
+  const { t } = useLanguage();
   // Navigation State
   const [activeTab, setActiveTab] = useState<'web' | 'app'>('web');
   const [viewMode, setViewMode] = useState<'list' | 'edit'>('list');
@@ -38,7 +40,7 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
       robotEnabled: true, 
       robotType: 'internal', 
       robotId: 'int-default',
-      language: '简体中文(默认兜底)' 
+      language: t('userConfig.defaultLangLabel') 
     }
   ]);
 
@@ -80,7 +82,7 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
 
   const handleSaveAppEntry = () => {
     if (!tempEntryName) {
-      alert('请输入咨询入口名称');
+      alert(t('userConfig.enterName'));
       return;
     }
 
@@ -91,7 +93,7 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
       robotEnabled: tempRobotEnabled,
       robotType: tempRobotType,
       robotId: tempRobotId,
-      language: '简体中文(默认兜底)'
+      language: t('userConfig.defaultLangLabel')
     };
 
     if (editingEntry) {
@@ -103,7 +105,7 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
   };
 
   const handleDeleteAppEntry = (id: string) => {
-    if (window.confirm('确定要删除此入口吗？')) {
+    if (window.confirm(t('userConfig.confirmDeleteEntry'))) {
       setAppEntries(prev => prev.filter(e => e.id !== id));
     }
   };
@@ -114,18 +116,18 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
     <div className="bg-white rounded-lg border border-gray-200 shadow-sm min-h-[500px]">
       <div className="p-6 border-b border-gray-100 flex items-center space-x-4">
         <button className="bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-700 flex items-center shadow-sm">
-          添加
+          {t('userConfig.add')}
         </button>
       </div>
 
       <table className="w-full text-left">
         <thead>
           <tr className="bg-gray-50 text-gray-500 text-xs uppercase">
-            <th className="px-6 py-4 font-medium">网页名称</th>
+            <th className="px-6 py-4 font-medium">{t('userConfig.webName')}</th>
             <th className="px-6 py-4 font-medium">webAppId</th>
-            <th className="px-6 py-4 font-medium">语言</th>
-            <th className="px-6 py-4 font-medium">更新时间</th>
-            <th className="px-6 py-4 font-medium text-right w-[200px]">操作</th>
+            <th className="px-6 py-4 font-medium">{t('userConfig.language')}</th>
+            <th className="px-6 py-4 font-medium">{t('userConfig.updateTime')}</th>
+            <th className="px-6 py-4 font-medium text-right w-[200px]">{t('userConfig.actions')}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100 text-sm">
@@ -144,8 +146,8 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
               <td className="px-6 py-4 text-gray-500 whitespace-nowrap">{terminal.update}</td>
               <td className="px-6 py-4 text-right">
                 <div className="flex items-center justify-end space-x-3 text-xs">
-                   <button className="text-blue-600 hover:underline">配置</button>
-                   <button className="text-red-500 hover:underline">删除</button>
+                   <button className="text-blue-600 hover:underline">{t('userConfig.config')}</button>
+                   <button className="text-red-500 hover:underline">{t('userConfig.delete')}</button>
                 </div>
               </td>
             </tr>
@@ -159,11 +161,11 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
     <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-8 min-h-[600px]">
        {/* App Info Header */}
        <div className="mb-8">
-          <h2 className="text-lg font-bold text-gray-800 mb-2">应用</h2>
+          <h2 className="text-lg font-bold text-gray-800 mb-2">{t('userConfig.app')}</h2>
           <div className="flex items-center text-sm text-gray-500 space-x-4 mb-4">
-             <span>通过 SDK 将智能客服接入您的应用</span>
+             <span>{t('userConfig.appDesc')}</span>
              <a href="#" className="text-blue-600 hover:underline flex items-center">
-               查看接入指引 <ExternalLink size={12} className="ml-1" />
+               {t('userConfig.viewGuide')} <ExternalLink size={12} className="ml-1" />
              </a>
           </div>
           <div className="flex items-center text-sm text-gray-500">
@@ -178,18 +180,18 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
             onClick={() => handleEditAppEntry()}
             className="px-4 py-2 bg-white border border-gray-300 rounded-full text-sm text-gray-700 hover:bg-gray-50 transition-colors shadow-sm"
           >
-            添加咨询入口
+            {t('userConfig.addEntry')}
           </button>
        </div>
 
        {/* Entries List */}
        <div className="border-t border-gray-100">
           <div className="grid grid-cols-12 py-3 text-xs text-gray-400 font-medium border-b border-gray-100">
-             <div className="col-span-3 pl-4">咨询入口名称</div>
-             <div className="col-span-3">咨询入口 ID</div>
-             <div className="col-span-2">机器人接待</div>
-             <div className="col-span-2">语言</div>
-             <div className="col-span-2 text-right pr-4">操作</div>
+             <div className="col-span-3 pl-4">{t('userConfig.entryName')}</div>
+             <div className="col-span-3">{t('userConfig.entryId')}</div>
+             <div className="col-span-2">{t('userConfig.robotReception')}</div>
+             <div className="col-span-2">{t('userConfig.language')}</div>
+             <div className="col-span-2 text-right pr-4">{t('userConfig.actions')}</div>
           </div>
           
           <div className="divide-y divide-gray-50">
@@ -209,12 +211,12 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
                      {entry.robotEnabled ? (
                         <>
                            <span className="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
-                           <span className="text-green-600">启用中</span>
+                           <span className="text-green-600">{t('userConfig.enabled')}</span>
                         </>
                      ) : (
                         <>
                            <span className="w-2 h-2 rounded-full bg-gray-300 mr-2"></span>
-                           <span className="text-gray-400">已停用</span>
+                           <span className="text-gray-400">{t('userConfig.disabled')}</span>
                         </>
                      )}
                   </div>
@@ -222,8 +224,8 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
                      {entry.language}
                   </div>
                   <div className="col-span-2 text-right pr-4 space-x-3">
-                     <button onClick={() => handleEditAppEntry(entry)} className="text-blue-600 hover:underline">编辑</button>
-                     <button onClick={() => handleDeleteAppEntry(entry.id)} className="text-blue-600 hover:underline">删除</button>
+                     <button onClick={() => handleEditAppEntry(entry)} className="text-blue-600 hover:underline">{t('userConfig.edit')}</button>
+                     <button onClick={() => handleDeleteAppEntry(entry.id)} className="text-blue-600 hover:underline">{t('userConfig.delete')}</button>
                   </div>
                </div>
              ))}
@@ -242,39 +244,39 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
           >
              <ChevronLeft size={20} />
           </button>
-          <h2 className="text-lg font-bold text-gray-800">{editingEntry ? '编辑咨询入口' : '添加咨询入口'}</h2>
+          <h2 className="text-lg font-bold text-gray-800">{editingEntry ? t('userConfig.editEntry') : t('userConfig.addEntryTitle')}</h2>
        </div>
 
        <div className="p-8 max-w-4xl">
           {/* Language Section */}
           <div className="mb-8">
              <div className="flex items-center justify-between mb-4 cursor-pointer">
-                <h3 className="text-base font-bold text-gray-800">语言</h3>
+                <h3 className="text-base font-bold text-gray-800">{t('userConfig.langSection')}</h3>
                 <ChevronUp size={16} className="text-gray-400" />
              </div>
              
              <div className="space-y-6 pl-2">
                 <div className="grid grid-cols-12 gap-8 items-center">
                    <div className="col-span-2 text-sm text-gray-600 flex items-center">
-                      默认兜底语言 <Info size={14} className="ml-1 text-gray-400"/>
+                      {t('userConfig.defaultLang')} <Info size={14} className="ml-1 text-gray-400"/>
                    </div>
                    <div className="col-span-6">
                       <div className="bg-gray-100 border border-gray-200 text-gray-500 px-3 py-2 rounded text-sm w-full">
-                         简体中文
+                         {t('chat.simpleChinese')}
                       </div>
                    </div>
                 </div>
 
                 <div className="grid grid-cols-12 gap-8 items-center">
                    <div className="col-span-2 text-sm text-gray-600 flex items-center">
-                      多语言 <Info size={14} className="ml-1 text-gray-400"/>
+                      {t('userConfig.multiLang')} <Info size={14} className="ml-1 text-gray-400"/>
                       <span className="ml-1 text-orange-500">PRO</span>
                    </div>
                    <div className="col-span-6 flex items-center">
                       <div className="w-11 h-6 bg-gray-200 rounded-full p-1 cursor-pointer mr-3">
                          <div className="bg-white w-4 h-4 rounded-full shadow-md"></div>
                       </div>
-                      <span className="text-xs text-gray-400">开启后，将自动识别客户语言并回复对应话术 <a className="text-blue-600 hover:underline">查看文档</a> 立即升级</span>
+                      <span className="text-xs text-gray-400">{t('userConfig.multiLangHint')} <a className="text-blue-600 hover:underline">{t('userConfig.viewDocLink')}</a> {t('userConfig.upgradeNow')}</span>
                    </div>
                 </div>
              </div>
@@ -285,7 +287,7 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
           {/* Basic Info Section */}
           <div className="mb-8">
              <div className="flex items-center justify-between mb-6 cursor-pointer">
-                <h3 className="text-base font-bold text-gray-800">基础信息</h3>
+                <h3 className="text-base font-bold text-gray-800">{t('userConfig.basicInfo')}</h3>
                 <ChevronUp size={16} className="text-gray-400" />
              </div>
 
@@ -293,27 +295,27 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
                 {/* Avatar */}
                 <div className="grid grid-cols-12 gap-8 items-start">
                    <div className="col-span-2 text-sm text-gray-600 pt-2 flex items-center">
-                      咨询入口头像 <Info size={14} className="ml-1 text-gray-400"/>
+                      {t('userConfig.entryAvatar')} <Info size={14} className="ml-1 text-gray-400"/>
                    </div>
                    <div className="col-span-6 flex items-center">
                       <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 mr-4">
                          <ImageIcon size={20} />
                       </div>
-                      <button className="text-blue-600 text-sm hover:underline">修改</button>
+                      <button className="text-blue-600 text-sm hover:underline">{t('userConfig.modify')}</button>
                    </div>
                 </div>
 
                 {/* Name */}
                 <div className="grid grid-cols-12 gap-8 items-center">
                    <div className="col-span-2 text-sm text-gray-600">
-                      咨询入口名称 <span className="text-red-500">*</span>
+                      {t('userConfig.entryNameLabel')} <span className="text-red-500">*</span>
                    </div>
                    <div className="col-span-6">
                       <input 
                         type="text" 
                         value={tempEntryName}
                         onChange={(e) => setTempEntryName(e.target.value)}
-                        placeholder="请输入咨询入口名称" 
+                        placeholder={t('userConfig.enterName')} 
                         className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500" 
                       />
                    </div>
@@ -322,7 +324,7 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
                 {/* ID */}
                 <div className="grid grid-cols-12 gap-8 items-center">
                    <div className="col-span-2 text-sm text-gray-600 flex items-center">
-                      咨询入口 ID <Info size={14} className="ml-1 text-gray-400"/>
+                      {t('userConfig.entryIdLabel')} <Info size={14} className="ml-1 text-gray-400"/>
                    </div>
                    <div className="col-span-6">
                       <input 
@@ -338,7 +340,7 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
                 {/* Robot Reception */}
                 <div className="grid grid-cols-12 gap-8 items-center">
                    <div className="col-span-2 text-sm text-gray-600 flex items-center">
-                      机器人接待 <Info size={14} className="ml-1 text-gray-400"/>
+                      {t('userConfig.robotReceptionLabel')} <Info size={14} className="ml-1 text-gray-400"/>
                    </div>
                    <div className="col-span-6">
                       <div 
@@ -354,7 +356,7 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
                 {tempRobotEnabled && (
                    <div className="grid grid-cols-12 gap-8 items-start bg-gray-50 p-6 rounded-lg ml-0 col-span-12 mr-24">
                       <div className="col-span-2 text-sm text-gray-600 pt-2">
-                         机器人类型
+                         {t('userConfig.robotType')}
                       </div>
                       <div className="col-span-10 space-y-4">
                          <div className="flex space-x-6">
@@ -371,10 +373,10 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
                                </div>
                                <div>
                                   <div className="text-sm font-medium text-gray-800 flex items-center">
-                                     内置智能机器人 
-                                     <span className="ml-2 bg-green-100 text-green-600 text-[10px] px-1.5 rounded">推荐</span>
+                                     {t('userConfig.internalBot')} 
+                                     <span className="ml-2 bg-green-100 text-green-600 text-[10px] px-1.5 rounded">{t('userConfig.recommended')}</span>
                                   </div>
-                                  <div className="text-xs text-gray-400 mt-0.5">零代码快速接入</div>
+                                  <div className="text-xs text-gray-400 mt-0.5">{t('userConfig.zeroDev')}</div>
                                </div>
                             </label>
 
@@ -391,17 +393,17 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
                                </div>
                                <div>
                                   <div className="text-sm font-medium text-gray-800 flex items-center">
-                                     第三方机器人
+                                     {t('userConfig.externalBot')}
                                      <span className="ml-2 bg-orange-100 text-orange-500 text-[10px] px-1.5 rounded">PRO</span>
                                   </div>
-                                  <div className="text-xs text-gray-400 mt-0.5">支持深度定制</div>
+                                  <div className="text-xs text-gray-400 mt-0.5">{t('userConfig.deepCustom')}</div>
                                </div>
                             </label>
                          </div>
 
                          {/* Robot Select */}
                          <div className="flex items-center space-x-4 pt-2">
-                            <span className="text-sm text-gray-600">智能机器人</span>
+                            <span className="text-sm text-gray-600">{t('userConfig.smartBot')}</span>
                             <div className="relative w-64">
                                <select 
                                  className="w-full border border-gray-300 rounded px-3 py-2 text-sm appearance-none bg-white focus:outline-none focus:border-blue-500"
@@ -411,12 +413,12 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
                                   {robots.filter(r => r.type === tempRobotType).map(r => (
                                      <option key={r.id} value={r.id}>{r.name}</option>
                                   ))}
-                                  {robots.filter(r => r.type === tempRobotType).length === 0 && <option value="">暂无可用机器人</option>}
+                                  {robots.filter(r => r.type === tempRobotType).length === 0 && <option value="">{t('userConfig.noAvailableBot')}</option>}
                                </select>
                                <ChevronDown size={14} className="absolute right-3 top-3 text-gray-400 pointer-events-none" />
                             </div>
                             <span className="text-xs text-gray-400">
-                               前往 <a href="#" className="text-blue-600 hover:underline">智能机器人</a> 配置机器人信息。如果多个机器人请 <a href="#" className="text-blue-600 hover:underline">查看文档</a>
+                               {t('userConfig.goToPrefix')} <a href="#" className="text-blue-600 hover:underline">{t('userConfig.goToRobot')}</a> {t('userConfig.configRobotHint')} <a href="#" className="text-blue-600 hover:underline">{t('userConfig.viewDocLink')}</a>
                             </span>
                          </div>
                       </div>
@@ -433,12 +435,12 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
                className="flex items-center justify-between mb-6 cursor-pointer"
                onClick={() => setShowAdvanced(!showAdvanced)}
              >
-                <h3 className="text-base font-bold text-gray-800">高级设置</h3>
+                <h3 className="text-base font-bold text-gray-800">{t('userConfig.advancedSettings')}</h3>
                 {showAdvanced ? <ChevronUp size={16} className="text-gray-400" /> : <ChevronDown size={16} className="text-gray-400" />}
              </div>
              {showAdvanced && (
                 <div className="pl-2 text-sm text-gray-400">
-                   暂无高级配置项...
+                   {t('userConfig.noAdvanced')}
                 </div>
              )}
           </div>
@@ -448,7 +450,7 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
                onClick={handleSaveAppEntry}
                className="px-8 py-2.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-medium shadow-sm transition-colors"
              >
-               保存配置
+               {t('userConfig.saveConfig')}
              </button>
           </div>
        </div>
@@ -459,36 +461,36 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
     <div className="flex h-full bg-gray-50">
       {/* Sidebar specific to this page */}
       <div className="w-56 bg-white border-r border-gray-200 pt-6 flex-shrink-0">
-         <div className="px-5 mb-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">自有终端</div>
+         <div className="px-5 mb-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">{t('userConfig.ownTerminal')}</div>
          <div className="px-3">
            <div 
              onClick={() => handleSidebarClick('web')}
              className={`flex items-center px-3 py-2.5 rounded-md text-sm font-medium cursor-pointer mb-1 transition-colors ${activeTab === 'web' ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`}
            >
              <Layout size={18} className="mr-3" />
-             网页/H5 (免开发)
+             {t('userConfig.webH5')}
            </div>
            <div 
              onClick={() => handleSidebarClick('app')}
              className={`flex items-center px-3 py-2.5 rounded-md text-sm font-medium cursor-pointer transition-colors ${activeTab === 'app' ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`}
            >
              <Smartphone size={18} className="mr-3" />
-             应用 (SDK轻量开发)
+             {t('userConfig.appSDK')}
            </div>
          </div>
 
-         <div className="px-5 mt-8 mb-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">微信生态</div>
+         <div className="px-5 mt-8 mb-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">{t('userConfig.wechatEco')}</div>
          <div className="px-3 space-y-1">
            <div className="flex items-center justify-between px-3 py-2.5 text-gray-600 hover:bg-gray-50 rounded-md text-sm cursor-pointer">
-             <div className="flex items-center"><MessageCircle size={18} className="mr-3" /> 微信小程序</div>
+             <div className="flex items-center"><MessageCircle size={18} className="mr-3" /> {t('userConfig.miniProgram')}</div>
              <span className="text-gray-400 text-xs">3</span>
            </div>
            <div className="flex items-center justify-between px-3 py-2.5 text-gray-600 hover:bg-gray-50 rounded-md text-sm cursor-pointer">
-             <div className="flex items-center"><MessageCircle size={18} className="mr-3" /> 微信公众号</div>
+             <div className="flex items-center"><MessageCircle size={18} className="mr-3" /> {t('userConfig.officialAccount')}</div>
              <span className="text-gray-400 text-xs">3</span>
            </div>
            <div className="flex items-center justify-between px-3 py-2.5 text-gray-600 hover:bg-gray-50 rounded-md text-sm cursor-pointer">
-             <div className="flex items-center"><MessageCircle size={18} className="mr-3" /> 微信客服</div>
+             <div className="flex items-center"><MessageCircle size={18} className="mr-3" /> {t('userConfig.wechatCS')}</div>
              <span className="text-gray-400 text-xs">3</span>
            </div>
          </div>
@@ -496,7 +498,7 @@ export const UserConfigPage: React.FC<UserConfigPageProps> = ({ robots, chatProf
 
       {/* Main Table Content */}
       <div className="flex-1 p-8 overflow-auto">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6">用户端配置</h1>
+        <h1 className="text-2xl font-bold text-gray-800 mb-6">{t('userConfig.title')}</h1>
 
         {activeTab === 'web' && renderWebListView()}
         {activeTab === 'app' && viewMode === 'list' && renderAppListView()}

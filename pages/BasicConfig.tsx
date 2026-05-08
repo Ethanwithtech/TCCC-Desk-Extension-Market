@@ -1,5 +1,6 @@
 import React from 'react';
 import { Save, MoreHorizontal, RotateCcw, MessageCircle, Send, ExternalLink, Settings } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface BasicConfigPageProps {
   isExternal?: boolean;
@@ -9,9 +10,11 @@ interface BasicConfigPageProps {
 
 export const BasicConfigPage: React.FC<BasicConfigPageProps> = ({ 
   isExternal = false, 
-  robotName = '智能体',
+  robotName,
   onNavigateToExtensions
 }) => {
+  const { t } = useLanguage();
+  const displayRobotName = robotName || t('basicConfig.defaultRobotName');
 
   if (isExternal) {
     return (
@@ -19,10 +22,10 @@ export const BasicConfigPage: React.FC<BasicConfigPageProps> = ({
          {/* Header */}
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center space-x-4">
-            <h1 className="text-2xl font-bold text-gray-800">基础配置</h1>
+            <h1 className="text-2xl font-bold text-gray-800">{t('basicConfig.title')}</h1>
             <div className="bg-white px-3 py-1.5 rounded border border-gray-200 text-sm text-gray-600 flex items-center shadow-sm">
-              <span>当前机器人：</span>
-              <span className="font-medium ml-1 text-blue-600">{robotName}</span>
+              <span>{t('basicConfig.currentRobot')}</span>
+              <span className="font-medium ml-1 text-blue-600">{displayRobotName}</span>
             </div>
           </div>
         </div>
@@ -31,15 +34,15 @@ export const BasicConfigPage: React.FC<BasicConfigPageProps> = ({
            <div className="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center mb-6">
               <Settings size={40} className="text-blue-500" />
            </div>
-           <h2 className="text-xl font-bold text-gray-800 mb-3">第三方机器人配置</h2>
+           <h2 className="text-xl font-bold text-gray-800 mb-3">{t('basicConfig.thirdPartyConfig')}</h2>
            <p className="text-gray-500 max-w-md mb-8">
-             当前选择的是第三方机器人，其核心配置（如API Key、模型参数等）需要在扩展中心进行管理。此处仅提供基础信息的查看。
+             {t('basicConfig.thirdPartyHint')}
            </p>
            <button 
              onClick={onNavigateToExtensions}
              className="px-6 py-2.5 bg-blue-600 text-white rounded-full hover:bg-blue-700 font-medium shadow-sm flex items-center"
            >
-             前往扩展中心配置
+             {t('basicConfig.goToExtConfig')}
              <ExternalLink size={16} className="ml-2" />
            </button>
         </div>
@@ -52,10 +55,10 @@ export const BasicConfigPage: React.FC<BasicConfigPageProps> = ({
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center space-x-4">
-          <h1 className="text-2xl font-bold text-gray-800">基础配置</h1>
+          <h1 className="text-2xl font-bold text-gray-800">{t('basicConfig.title')}</h1>
           <div className="bg-white px-3 py-1.5 rounded border border-gray-200 text-sm text-gray-600 flex items-center shadow-sm">
-            <span>配置模式：</span>
-            <span className="font-medium ml-1">智能体 - <span className="text-blue-600">{robotName}</span></span>
+            <span>{t('basicConfig.configMode')}</span>
+            <span className="font-medium ml-1">{t('basicConfig.agent')} - <span className="text-blue-600">{displayRobotName}</span></span>
             <RotateCcw size={12} className="ml-2 text-gray-400 cursor-pointer" />
           </div>
         </div>
@@ -64,7 +67,7 @@ export const BasicConfigPage: React.FC<BasicConfigPageProps> = ({
             <MoreHorizontal size={18} className="text-gray-500" />
           </button>
           <button className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 font-medium shadow-sm shadow-blue-200">
-            发布
+            {t('basicConfig.publish')}
           </button>
         </div>
       </div>
@@ -81,28 +84,16 @@ export const BasicConfigPage: React.FC<BasicConfigPageProps> = ({
                 <div className="bg-blue-100 p-1.5 rounded mr-2">
                   <FileIcon className="text-blue-600 w-4 h-4" />
                 </div>
-                <h3 className="font-bold text-lg text-gray-800">提示词</h3>
+                <h3 className="font-bold text-lg text-gray-800">{t('basicConfig.prompt')}</h3>
               </div>
-              <button className="px-4 py-1.5 bg-blue-600 text-white text-sm rounded-full hover:bg-blue-700">保存</button>
+              <button className="px-4 py-1.5 bg-blue-600 text-white text-sm rounded-full hover:bg-blue-700">{t('basicConfig.save')}</button>
             </div>
             
             <div className="border border-blue-200 rounded-lg p-4 bg-blue-50/20 min-h-[300px]">
               <textarea 
                 className="w-full h-full bg-transparent resize-none outline-none text-gray-700 font-mono text-sm leading-relaxed"
                 rows={15}
-                defaultValue={`## 角色设定
-
-你是"小Desk"，一位专业、友好的智能客服助手，专门为用户解答有关Desk产品功能、使用方法和技术支持的问题。
-
-## 核心特质
-
-- **亲切温暖**: 像朋友一样与用户交流，语气自然不生硬
-- **耐心细致**: 对于复杂问题会逐步引导，确保用户理解
-- **机智灵活**: 善于理解用户意图，即使问题表述不清也能准确把握需求
-- **专业可靠**: 基于官方文档提供准确的产品信息
-
-## 服务范围
-...`}
+                defaultValue={t('basicConfig.promptTemplate')}
               />
             </div>
           </div>
@@ -115,11 +106,11 @@ export const BasicConfigPage: React.FC<BasicConfigPageProps> = ({
               <div className="bg-blue-100 p-1.5 rounded mr-2">
                  <MessageIcon className="text-blue-600 w-4 h-4" />
               </div>
-              <h3 className="font-bold text-lg text-gray-800">欢迎语</h3>
+              <h3 className="font-bold text-lg text-gray-800">{t('basicConfig.welcome')}</h3>
             </div>
             <div className="text-sm text-gray-500 flex items-center">
-              欢迎语前往设置 — 会话设置 — 提示语 修改 
-              <span className="text-blue-600 ml-2 cursor-pointer hover:underline">前往修改</span>
+              {t('basicConfig.welcomeHint')} 
+              <span className="text-blue-600 ml-2 cursor-pointer hover:underline">{t('basicConfig.goToModify')}</span>
             </div>
           </div>
           
@@ -131,20 +122,20 @@ export const BasicConfigPage: React.FC<BasicConfigPageProps> = ({
                <div className="bg-blue-100 p-1.5 rounded mr-2">
                   <DatabaseIcon className="text-blue-600 w-4 h-4" />
                </div>
-               <h3 className="font-bold text-lg text-gray-800">知识库</h3>
+               <h3 className="font-bold text-lg text-gray-800">{t('basicConfig.knowledgeBase')}</h3>
              </div>
              
              <div className="space-y-4">
                <div className="flex items-center justify-between py-2">
-                 <span className="text-gray-700">问答库</span>
+                 <span className="text-gray-700">{t('basicConfig.faq')}</span>
                  <ToggleSwitch checked={true} />
                </div>
                <div className="flex items-center justify-between py-2">
-                 <span className="text-gray-700">文档</span>
+                 <span className="text-gray-700">{t('basicConfig.doc')}</span>
                  <ToggleSwitch checked={true} />
                </div>
                <div className="flex items-center justify-between py-2">
-                 <span className="text-gray-700">任务流</span>
+                 <span className="text-gray-700">{t('basicConfig.taskFlow')}</span>
                  <ToggleSwitch checked={true} />
                </div>
              </div>
@@ -165,7 +156,7 @@ export const BasicConfigPage: React.FC<BasicConfigPageProps> = ({
                 <div className="p-1.5 bg-blue-500 rounded-full text-white">
                   <MessageCircle size={16} fill="currentColor" />
                 </div>
-                <span className="font-medium text-gray-800">Hi，我是智能客服</span>
+                <span className="font-medium text-gray-800">{t('basicConfig.hiSmartCS')}</span>
               </div>
               <RotateCcw size={16} className="text-blue-500" />
             </div>
@@ -176,9 +167,9 @@ export const BasicConfigPage: React.FC<BasicConfigPageProps> = ({
               
               <div className="flex justify-start mb-4">
                 <div className="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] text-sm text-gray-700 leading-relaxed">
-                  <p className="font-medium mb-2">您好，欢迎咨询Desk智能客服！</p>
-                  <p className="mb-2">我是小Desk，专门为您解答产品功能、使用技巧和常见问题。</p>
-                  <p>有任何疑问请直接告诉我，我会耐心为您解答~请问您想了解什么呢？</p>
+                  <p className="font-medium mb-2">{t('basicConfig.previewGreeting')}</p>
+                  <p className="mb-2">{t('basicConfig.previewIntro')}</p>
+                  <p>{t('basicConfig.previewAskHelp')}</p>
                 </div>
               </div>
 
@@ -186,9 +177,9 @@ export const BasicConfigPage: React.FC<BasicConfigPageProps> = ({
 
               <div className="flex justify-start mb-4">
                 <div className="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] text-sm text-gray-700 leading-relaxed">
-                  <p className="font-medium mb-2">您好，欢迎咨询Desk智能客服！</p>
-                  <p className="mb-2">我是小Desk，专门为您解答产品功能、使用技巧和常见问题。</p>
-                  <p>有任何疑问请直接告诉我，我会耐心为您解答~请问您想了解什么呢？</p>
+                  <p className="font-medium mb-2">{t('basicConfig.previewGreeting')}</p>
+                  <p className="mb-2">{t('basicConfig.previewIntro')}</p>
+                  <p>{t('basicConfig.previewAskHelp')}</p>
                 </div>
               </div>
               
@@ -198,9 +189,9 @@ export const BasicConfigPage: React.FC<BasicConfigPageProps> = ({
 
             {/* Input Area */}
             <div className="absolute bottom-0 left-0 right-0 bg-white p-3 border-t border-gray-100">
-               <div className="text-gray-400 text-sm mb-3">请输入消息</div>
+               <div className="text-gray-400 text-sm mb-3">{t('basicConfig.inputMsg')}</div>
                <div className="flex justify-end">
-                 <button className="bg-blue-600 text-white px-5 py-1.5 rounded text-sm hover:bg-blue-700">发送</button>
+                 <button className="bg-blue-600 text-white px-5 py-1.5 rounded text-sm hover:bg-blue-700">{t('basicConfig.send')}</button>
                </div>
             </div>
           </div>

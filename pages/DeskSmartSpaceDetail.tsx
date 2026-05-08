@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Robot } from '../types';
 import { Info, Bot, Server, PlusCircle, Check, Settings as SettingsIcon, ExternalLink, ChevronRight, ChevronLeft, ArrowLeft } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface DeskSmartSpaceDetailProps {
   appState: {
@@ -14,18 +15,19 @@ interface DeskSmartSpaceDetailProps {
   onBack: () => void;
 }
 
-const INTERNAL_ROBOTS: Robot[] = [
-  { id: 'int-1', name: '售前机器人', type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
-  { id: 'int-2', name: '售后机器人', type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
-  { id: 'int-3', name: '夜间值班', type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
-];
-
 export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
   appState,
   setAppState,
   onNavigateToExtensions,
   onBack
 }) => {
+  const { t } = useLanguage();
+
+  const INTERNAL_ROBOTS: Robot[] = [
+    { id: 'int-1', name: t('popover.preSalesBot'), type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
+    { id: 'int-2', name: t('popover.afterSalesBot'), type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
+    { id: 'int-3', name: t('popover.nightShiftBot'), type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
+  ];
   const { isRobotEnabled, selectedRobotType, selectedRobotId, externalRobots } = appState;
   
   // Local state for external robot selection drill-down
@@ -53,7 +55,7 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
     const key = robot.extensionId || 'unknown';
     if (!acc[key]) {
       acc[key] = {
-        name: robot.provider || '未知',
+        name: robot.provider || t('popover.unknown'),
         robots: []
       };
     }
@@ -69,7 +71,7 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
       `}>
         <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center">
           <Bot size={20} className="mr-2 text-blue-600" />
-          机器人选择
+          {t('smartSpace.robotSelection')}
         </h2>
         
         <div className="flex space-x-6 border-b border-gray-100 mb-6">
@@ -77,13 +79,13 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
               onClick={() => handleSelectType('internal')}
               className={`pb-3 font-medium text-sm transition-colors ${selectedRobotType === 'internal' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
             >
-              内部机器人
+              {t('smartSpace.internalBot')}
             </button>
             <button
               onClick={() => handleSelectType('external')}
               className={`pb-3 font-medium text-sm transition-colors ${selectedRobotType === 'external' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
             >
-              第三方机器人
+              {t('smartSpace.externalBot')}
             </button>
         </div>
 
@@ -114,13 +116,13 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
                 {/* External Selection */}
                 {externalRobots.length === 0 ? (
                    <div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed border-gray-200">
-                      <p className="text-gray-500 text-sm mb-4">暂无配置第三方机器人</p>
+                      <p className="text-gray-500 text-sm mb-4">{t('smartSpace.noExternal')}</p>
                       <button 
                         onClick={onNavigateToExtensions}
                         className="px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 inline-flex items-center"
                       >
                         <PlusCircle size={16} className="mr-2" />
-                        前往扩展中心配置
+                        {t('smartSpace.goToExtConfig')}
                       </button>
                    </div>
                 ) : (
@@ -144,7 +146,7 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
                                     </div>
                                     <div>
                                        <h3 className="font-bold text-gray-800">{group.name}</h3>
-                                       <p className="text-xs text-gray-500 mt-1">包含 {group.robots.length} 个实例</p>
+                                       <p className="text-xs text-gray-500 mt-1">{t('smartSpace.containsPrefix')} {group.robots.length} {t('smartSpace.instances')}</p>
                                     </div>
                                   </div>
                                   <ChevronRight size={18} className="text-gray-300 group-hover:text-blue-500" />
@@ -164,7 +166,7 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
                               }}
                               className="mb-4 text-sm text-gray-500 hover:text-blue-600 flex items-center"
                             >
-                               <ChevronLeft size={16} className="mr-1" /> 返回上一级
+                               <ChevronLeft size={16} className="mr-1" /> {t('smartSpace.backToPrevious')}
                             </button>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-in fade-in slide-in-from-right-4 duration-300">
                                {providerGroups[selectedProviderId].robots.map(robot => (
@@ -204,7 +206,7 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
           <button onClick={onBack} className="mr-4 p-2 hover:bg-gray-200 rounded-full transition-colors text-gray-600">
              <ArrowLeft size={20} />
           </button>
-          <h1 className="text-2xl font-bold text-gray-800">默认客服系统配置</h1>
+          <h1 className="text-2xl font-bold text-gray-800">{t('smartSpaceDetail.title')}</h1>
        </div>
 
        {/* 1. Robot Configuration Card */}
@@ -214,9 +216,9 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
              <div>
                 <h2 className="text-lg font-bold text-gray-800 mb-1 flex items-center">
                    <SettingsIcon size={20} className="mr-2 text-blue-600" />
-                   智能接待状态
+                   {t('smartSpace.receptionStatus')}
                 </h2>
-                <p className="text-sm text-gray-500">控制机器人是否介入接待用户咨询</p>
+                <p className="text-sm text-gray-500">{t('smartSpace.receptionDesc')}</p>
              </div>
              
              {/* Big Toggle Switch */}
@@ -225,13 +227,13 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
                   onClick={() => handleToggleEnabled(true)}
                   className={`px-6 py-2 rounded-md text-sm font-medium transition-all shadow-sm ${isRobotEnabled ? 'bg-white text-green-600 shadow' : 'text-gray-500 hover:text-gray-700'}`}
                 >
-                  启用
+                  {t('smartSpace.enable')}
                 </button>
                 <button
                   onClick={() => handleToggleEnabled(false)}
                   className={`px-6 py-2 rounded-md text-sm font-medium transition-all shadow-sm ${!isRobotEnabled ? 'bg-white text-red-500 shadow' : 'text-gray-500 hover:text-gray-700'}`}
                 >
-                  停用
+                  {t('smartSpace.disable')}
                 </button>
              </div>
           </div>
@@ -245,13 +247,13 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
            
            <div className="flex items-center mb-2 pb-4 border-b border-gray-100">
              <Info size={18} className="text-blue-600 mr-2" />
-             <h2 className="font-bold text-lg text-gray-800">会话设置</h2>
+             <h2 className="font-bold text-lg text-gray-800">{t('smartSpace.chatSettings')}</h2>
            </div>
 
            {/* Welcome */}
            <div className="grid grid-cols-12 gap-8">
              <div className="col-span-3 pt-2">
-               <span className="text-gray-600 text-sm font-medium">欢迎语</span>
+               <span className="text-gray-600 text-sm font-medium">{t('smartSpace.welcomeMsg')}</span>
              </div>
              <div className="col-span-9 space-y-4">
                 <div className="flex items-center">
@@ -263,17 +265,17 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
                      <div className="w-4 h-4 rounded-full border-2 border-blue-600 mr-2 flex items-center justify-center">
                        <div className="w-2 h-2 bg-blue-600 rounded-full" />
                      </div>
-                     纯文本
+                     {t('smartSpace.plainText')}
                    </label>
                    <label className="flex items-center cursor-pointer text-gray-500">
                      <div className="w-4 h-4 rounded-full border border-gray-300 mr-2" />
-                     富文本
+                     {t('smartSpace.richText')}
                    </label>
                 </div>
 
                 <textarea 
                   className="w-full border border-gray-200 rounded-lg p-4 text-sm text-gray-700 bg-gray-50 focus:bg-white focus:border-blue-500 outline-none h-24 resize-none"
-                  defaultValue={`您好，欢迎咨询Desk智能客服！\n\n我是小Desk，专门为您解答产品功能、使用技巧和常见问题。`}
+                  defaultValue={t('smartSpace.welcomeDefaultText')}
                 />
              </div>
            </div>
@@ -281,15 +283,15 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
            {/* Queuing */}
            <div className="grid grid-cols-12 gap-8">
              <div className="col-span-3 pt-2">
-               <span className="text-gray-600 text-sm font-medium">人工接入中</span>
-               <p className="text-xs text-gray-400 mt-1">接入人工客服中，系统自动发送的话术</p>
+               <span className="text-gray-600 text-sm font-medium">{t('smartSpace.agentConnecting')}</span>
+               <p className="text-xs text-gray-400 mt-1">{t('smartSpace.agentConnectingDesc')}</p>
              </div>
              <div className="col-span-9 space-y-4">
                 <div className="flex items-center">
                    <ToggleSwitch checked={true} />
                 </div>
                 <div className="w-full border border-gray-200 rounded-lg p-4 text-sm text-gray-700 bg-gray-50">
-                  等待中，请稍候
+                  {t('smartSpace.waitingText')}
                 </div>
              </div>
            </div>
@@ -297,8 +299,8 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
            {/* Transfer Success */}
            <div className="grid grid-cols-12 gap-8">
              <div className="col-span-3 pt-2">
-               <span className="text-gray-600 text-sm font-medium">转人工成功</span>
-               <p className="text-xs text-gray-400 mt-1">转接人工成功后，系统自动发送的提示语</p>
+               <span className="text-gray-600 text-sm font-medium">{t('smartSpace.transferSuccess')}</span>
+               <p className="text-xs text-gray-400 mt-1">{t('smartSpace.transferSuccessDesc')}</p>
              </div>
              <div className="col-span-9 space-y-4">
                 <div className="flex items-center">
@@ -314,22 +316,22 @@ export const DeskSmartSpaceDetail: React.FC<DeskSmartSpaceDetailProps> = ({
            {/* Transfer Fail */}
             <div className="grid grid-cols-12 gap-8">
              <div className="col-span-3 pt-2">
-               <span className="text-gray-600 text-sm font-medium">转人工失败</span>
-               <p className="text-xs text-gray-400 mt-1">转接人工失败后，系统自动发送的提示语</p>
+               <span className="text-gray-600 text-sm font-medium">{t('smartSpace.transferFail')}</span>
+               <p className="text-xs text-gray-400 mt-1">{t('smartSpace.transferFailDesc')}</p>
              </div>
              <div className="col-span-9 space-y-4">
                 <div className="flex items-center">
                    <ToggleSwitch checked={true} />
                 </div>
                 <div className="w-full border border-gray-200 rounded-lg p-4 text-sm text-gray-700 bg-gray-50">
-                  您好！我是智能客服小Desk，您当前使用的是体验版Desk，暂未有转人工功能...
+                  {t('smartSpace.transferFailText')}
                 </div>
              </div>
            </div>
            
            <div className="pt-6 flex justify-end">
               <button className="bg-blue-600 text-white px-8 py-2.5 rounded-full hover:bg-blue-700 font-medium shadow-sm transition-colors">
-                 保存所有配置
+                 {t('smartSpace.saveAll')}
               </button>
            </div>
        </div>

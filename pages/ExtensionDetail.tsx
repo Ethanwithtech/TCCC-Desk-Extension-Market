@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, CheckCircle, ExternalLink, X, PlusCircle, Pencil, Trash2 } from 'lucide-react';
 import { Robot } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ExtensionDetailPageProps {
   id: string;
@@ -21,6 +22,7 @@ export const ExtensionDetailPage: React.FC<ExtensionDetailPageProps> = ({
   onDeleteRobot,
   onUpdateRobot
 }) => {
+  const { t } = useLanguage();
   const [showConfigModal, setShowConfigModal] = useState(false);
   const [configSuccess, setConfigSuccess] = useState(false);
   const [configName, setConfigName] = useState('');
@@ -30,10 +32,10 @@ export const ExtensionDetailPage: React.FC<ExtensionDetailPageProps> = ({
 
   // Content map based on ID (simplified for demo)
   const isTencent = id === 'tencent-cloud';
-  const title = isTencent ? '腾讯云智能体开发平台' : '自建机器人';
+  const title = isTencent ? t('extDetail.tencentCloudPlatform') : t('extDetail.selfBuiltRobot');
   const desc = isTencent 
-    ? '腾讯云官方智能体平台，为企业提供完整的智能客服解决方案。' 
-    : '允许您接入自己开发的智能机器人服务，通过 API 与系统进行交互。';
+    ? t('extDetail.tencentCloudDesc')
+    : t('extDetail.selfBuiltDesc');
 
   const handleOpenCreate = () => {
     setConfigName('');
@@ -49,7 +51,7 @@ export const ExtensionDetailPage: React.FC<ExtensionDetailPageProps> = ({
 
   const handleSave = () => {
     if (!configName) {
-      alert('请输入机器人名称');
+      alert(t('extDetail.enterRobotName'));
       return;
     }
     
@@ -85,7 +87,7 @@ export const ExtensionDetailPage: React.FC<ExtensionDetailPageProps> = ({
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 min-h-[600px]">
         {/* Robot List Section (Formerly API Key Config) */}
         <div className="mb-8">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">机器人列表</h2>
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">{t('extDetail.robotList')}</h2>
           
           {installedRobots.length > 0 ? (
             <div className="bg-gray-50 rounded-lg border border-gray-200 p-2 mb-4">
@@ -98,14 +100,14 @@ export const ExtensionDetailPage: React.FC<ExtensionDetailPageProps> = ({
                       <button 
                         onClick={() => handleOpenEdit(robot)}
                         className="text-gray-400 hover:text-blue-600 transition-colors"
-                        title="编辑"
+                        title={t('common.edit')}
                       >
                         <Pencil size={16} />
                       </button>
                       <button 
                         onClick={() => handleDelete(robot.id)}
                         className="text-gray-400 hover:text-red-500 transition-colors"
-                        title="删除"
+                        title={t('common.delete')}
                       >
                         <Trash2 size={16} />
                       </button>
@@ -118,7 +120,7 @@ export const ExtensionDetailPage: React.FC<ExtensionDetailPageProps> = ({
                   className="text-blue-600 text-sm hover:underline font-medium flex items-center"
                  >
                    <PlusCircle size={14} className="mr-1" />
-                   添加机器人
+                   {t('extDetail.addRobot')}
                  </button>
               </div>
             </div>
@@ -128,27 +130,27 @@ export const ExtensionDetailPage: React.FC<ExtensionDetailPageProps> = ({
                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors shadow-sm flex items-center"
              >
                <PlusCircle size={16} className="mr-2" />
-               添加机器人
+               {t('extDetail.addRobot')}
              </button>
           )}
         </div>
 
         {/* Description */}
         <div className="mb-8">
-          <h2 className="text-lg font-semibold text-gray-800 mb-2">功能描述</h2>
+          <h2 className="text-lg font-semibold text-gray-800 mb-2">{t('extDetail.funcDesc')}</h2>
           <p className="text-gray-600 leading-relaxed text-sm">
-            {desc} <a href="#" className="text-blue-600 flex inline-flex items-center ml-1">了解更多 <ExternalLink size={12} className="ml-1"/></a>
+            {desc} <a href="#" className="text-blue-600 flex inline-flex items-center ml-1">{t('extDetail.learnMore')} <ExternalLink size={12} className="ml-1"/></a>
           </p>
         </div>
 
         {/* Usage Guide */}
         <div>
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">使用方式</h2>
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">{t('extDetail.usageGuide')}</h2>
           <p className="text-gray-600 text-sm mb-4">
-             配置完成后，请前往 <span className="text-blue-600 cursor-pointer font-medium" onClick={onNavigateToRobots}>智能机器人 &gt; 我的智能体</span> 列表中点击启用。
+             {t('extDetail.usageHint')} <span className="text-blue-600 cursor-pointer font-medium" onClick={onNavigateToRobots}>{t('extDetail.myAgents')}</span> {t('extDetail.enableHint')}
           </p>
           <div className="w-full h-64 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400 text-sm border-2 border-dashed border-gray-300">
-            示意图：展示如何在侧边栏切换机器人
+            {t('extDetail.demoImage')}
           </div>
         </div>
       </div>
@@ -158,7 +160,7 @@ export const ExtensionDetailPage: React.FC<ExtensionDetailPageProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white rounded-lg shadow-xl w-[600px] max-w-[90%] overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-               <h3 className="font-bold text-gray-800">添加机器人</h3>
+               <h3 className="font-bold text-gray-800">{t('extDetail.addRobotModal')}</h3>
                <button onClick={() => setShowConfigModal(false)} className="text-gray-400 hover:text-gray-600">
                  <X size={20} />
                </button>
@@ -166,12 +168,12 @@ export const ExtensionDetailPage: React.FC<ExtensionDetailPageProps> = ({
             
             <div className="p-8 space-y-6">
                <div>
-                 <label className="block text-sm font-medium text-gray-700 mb-1">机器人名称 <span className="text-red-500">*</span></label>
+                 <label className="block text-sm font-medium text-gray-700 mb-1">{t('extDetail.robotName')} <span className="text-red-500">*</span></label>
                  <input 
                    type="text" 
                    value={configName}
                    onChange={(e) => setConfigName(e.target.value)}
-                   placeholder="请输入机器人名称 (如：售后机器人)" 
+                   placeholder={t('extDetail.robotNamePlaceholder')} 
                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500" 
                  />
                </div>
@@ -179,24 +181,24 @@ export const ExtensionDetailPage: React.FC<ExtensionDetailPageProps> = ({
                {isTencent ? (
                  <>
                    <div>
-                     <label className="block text-sm font-medium text-gray-700 mb-1">腾讯云智能体开发 Appkey <span className="text-red-500">*</span></label>
-                     <input type="text" placeholder="请输入腾讯云智能体开发 Appkey" className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+                     <label className="block text-sm font-medium text-gray-700 mb-1">{t('extDetail.tencentAppkey')} <span className="text-red-500">*</span></label>
+                     <input type="text" placeholder={t('extDetail.tencentAppkeyPlaceholder')} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
                    </div>
 
                    <div>
-                     <label className="block text-sm font-medium text-gray-700 mb-1">腾讯云 SecretID <span className="text-red-500">*</span></label>
-                     <input type="text" placeholder="请输入腾讯云 SecretID" className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+                     <label className="block text-sm font-medium text-gray-700 mb-1">{t('extDetail.tencentSecretId')} <span className="text-red-500">*</span></label>
+                     <input type="text" placeholder={t('extDetail.tencentSecretIdPlaceholder')} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
                    </div>
 
                    <div>
-                     <label className="block text-sm font-medium text-gray-700 mb-1">腾讯云 SecretKey <span className="text-red-500">*</span></label>
-                     <input type="text" placeholder="请输入腾讯云 SecretKey" className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+                     <label className="block text-sm font-medium text-gray-700 mb-1">{t('extDetail.tencentSecretKey')} <span className="text-red-500">*</span></label>
+                     <input type="text" placeholder={t('extDetail.tencentSecretKeyPlaceholder')} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
                    </div>
                  </>
                ) : (
                  <>
                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Webhook 地址 <span className="text-red-500">*</span></label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">{t('extDetail.webhookUrl')} <span className="text-red-500">*</span></label>
                       <input type="text" placeholder="https://api.example.com/bot" className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
                    </div>
                    <div>
@@ -212,13 +214,13 @@ export const ExtensionDetailPage: React.FC<ExtensionDetailPageProps> = ({
                 onClick={handleSave}
                 className="px-6 py-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 font-medium text-sm shadow-sm"
               >
-                保存
+                {t('extDetail.save')}
               </button>
               <button 
                 onClick={() => setShowConfigModal(false)}
                 className="px-6 py-2 bg-white border border-gray-300 text-gray-700 rounded-full hover:bg-gray-50 font-medium text-sm"
               >
-                取消
+                {t('extDetail.cancel')}
               </button>
             </div>
           </div>
@@ -232,21 +234,21 @@ export const ExtensionDetailPage: React.FC<ExtensionDetailPageProps> = ({
               <div className="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
                  <CheckCircle size={24} />
               </div>
-              <h3 className="text-lg font-bold text-gray-800 mb-2">配置成功</h3>
-              <p className="text-gray-500 text-sm mb-6">您已成功添加智能机器人。是否前往“我的智能体”列表进行查看和启用？</p>
+              <h3 className="text-lg font-bold text-gray-800 mb-2">{t('extDetail.configSuccess')}</h3>
+              <p className="text-gray-500 text-sm mb-6">{t('extDetail.configSuccessDesc')}</p>
               
               <div className="flex justify-center space-x-4">
                  <button 
                    onClick={onNavigateToRobots}
                    className="px-5 py-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 font-medium text-sm"
                  >
-                   前往我的智能体
+                   {t('extDetail.goToAgents')}
                  </button>
                  <button 
                    onClick={() => setConfigSuccess(false)}
                    className="px-5 py-2 border border-gray-300 text-gray-600 rounded-full hover:bg-gray-50 font-medium text-sm"
                  >
-                   留在当前页
+                   {t('extDetail.stayHere')}
                  </button>
               </div>
            </div>

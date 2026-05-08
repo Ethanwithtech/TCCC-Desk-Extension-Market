@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Robot } from '../types';
 import { ArrowLeft, Edit2, Check, Settings, Book, FileText, GitBranch, Zap, History, MessageCircle, RotateCcw, Bot, RefreshCw, ChevronDown } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
+import { FaqKnowledgeBase } from './FaqKnowledgeBase';
+import { DocKnowledgeBase } from './DocKnowledgeBase';
 
 interface SmartRobotDetailProps {
   robot: Robot;
@@ -21,6 +24,7 @@ export const SmartRobotDetail: React.FC<SmartRobotDetailProps> = ({
   activeTab: propActiveTab = 'basic',
   showSidebar = true
 }) => {
+  const { t } = useLanguage();
   const [internalTab, setInternalTab] = useState(propActiveTab);
   const [isEditingName, setIsEditingName] = useState(false);
   const [tempName, setTempName] = useState(robot.name);
@@ -49,12 +53,12 @@ export const SmartRobotDetail: React.FC<SmartRobotDetailProps> = ({
   };
 
   const tabs = [
-    { id: 'basic', label: '基础配置', icon: Settings },
-    { id: 'faq', label: '问答库', icon: Book },
-    { id: 'doc', label: '文档问答', icon: FileText, pro: true },
-    { id: 'task', label: '任务流', icon: GitBranch, pro: true },
-    { id: 'opt', label: '问答优化', icon: Zap },
-    { id: 'history', label: '发布记录', icon: History },
+    { id: 'basic', label: t('tab.basic'), icon: Settings },
+    { id: 'faq', label: t('tab.faq'), icon: Book },
+    { id: 'doc', label: t('tab.doc'), icon: FileText, pro: true },
+    { id: 'task', label: t('tab.task'), icon: GitBranch, pro: true },
+    { id: 'opt', label: t('tab.opt'), icon: Zap },
+    { id: 'history', label: t('tab.history'), icon: History },
   ];
 
   const currentTabId = internalTab.replace('bot-', '') || 'basic';
@@ -97,14 +101,14 @@ export const SmartRobotDetail: React.FC<SmartRobotDetailProps> = ({
                   <button 
                     onClick={() => setIsSwitcherOpen(!isSwitcherOpen)}
                     className="p-1.5 bg-gray-50 hover:bg-gray-200 rounded text-gray-500 hover:text-blue-600 transition-colors border border-transparent hover:border-gray-300"
-                    title="切换机器人"
+                    title={t('robot.switchRobot')}
                   >
                     <RefreshCw size={16} />
                   </button>
 
                   {isSwitcherOpen && (
                      <div className="absolute top-full left-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-100 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
-                        <div className="bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-500 border-b border-gray-100">切换Desk智能机器人</div>
+                        <div className="bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-500 border-b border-gray-100">{t('sidebar.switchRobot')}</div>
                         <div className="max-h-60 overflow-y-auto">
                            {allRobots.map(r => (
                               <button
@@ -128,12 +132,12 @@ export const SmartRobotDetail: React.FC<SmartRobotDetailProps> = ({
         </div>
         
         <div className="flex items-center space-x-3">
-          <span className="text-xs text-gray-400">上次发布: {robot.updatedAt}</span>
+          <span className="text-xs text-gray-400">{t('robot.lastPublish')}: {robot.updatedAt}</span>
           <span className={`px-2 py-0.5 rounded text-xs ${robot.isEnabled ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-            {robot.isEnabled ? '已启用' : '已停用'}
+            {robot.isEnabled ? t('robot.enabled') : t('robot.disabled')}
           </span>
           <button className="px-5 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 shadow-sm">
-            发布
+            {t('robot.publish')}
           </button>
         </div>
       </div>
@@ -169,14 +173,14 @@ export const SmartRobotDetail: React.FC<SmartRobotDetailProps> = ({
                    <div className="flex-1 bg-white rounded-xl shadow-sm border border-gray-200 p-6 overflow-y-auto">
                       <div className="mb-8">
                         <div className="flex justify-between items-center mb-4">
-                          <h3 className="font-bold text-lg text-gray-800">提示词</h3>
-                          <button className="px-4 py-1.5 bg-blue-600 text-white text-sm rounded-full hover:bg-blue-700">保存</button>
+                          <h3 className="font-bold text-lg text-gray-800">{t('basic.prompt')}</h3>
+                          <button className="px-4 py-1.5 bg-blue-600 text-white text-sm rounded-full hover:bg-blue-700">{t('basic.save')}</button>
                         </div>
                         <div className="border border-blue-200 rounded-lg p-4 bg-blue-50/20 min-h-[300px]">
                           <textarea 
                             className="w-full h-full bg-transparent resize-none outline-none text-gray-700 font-mono text-sm leading-relaxed"
                             rows={15}
-                            defaultValue={`## 角色设定\n你是"${robot.name}"，一位专业、友好的智能客服助手...\n\n## 核心特质\n- 亲切温暖\n- 耐心细致\n- 专业可靠`}
+                            defaultValue={`## ${t('basic.prompt')}\n${robot.name}...\n\n## Core Traits\n- Friendly\n- Patient\n- Professional`}
                           />
                         </div>
                       </div>
@@ -184,8 +188,8 @@ export const SmartRobotDetail: React.FC<SmartRobotDetailProps> = ({
                       <hr className="border-gray-100 my-8" />
                       
                       <div className="mb-8">
-                        <h3 className="font-bold text-lg text-gray-800 mb-4">欢迎语</h3>
-                        <div className="text-sm text-gray-500">前往 会话设置 > 提示语 进行全局配置</div>
+                        <h3 className="font-bold text-lg text-gray-800 mb-4">{t('basic.welcome')}</h3>
+                        <div className="text-sm text-gray-500">{t('basic.welcomeHint')}</div>
                       </div>
                    </div>
 
@@ -204,23 +208,31 @@ export const SmartRobotDetail: React.FC<SmartRobotDetailProps> = ({
                         <div className="bg-gray-50 h-full pt-24 px-3 pb-16 overflow-y-auto">
                            <div className="text-center text-xs text-gray-400 mb-4">12:00</div>
                            <div className="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[90%] text-sm text-gray-700 leading-relaxed mb-4">
-                              您好！我是{robot.name}，很高兴为您服务。
+                              {t('robot.previewHello').replace('{name}', robot.name)}
                            </div>
                         </div>
                         <div className="absolute bottom-0 left-0 right-0 bg-white p-3 border-t border-gray-100 flex items-center">
-                           <div className="flex-1 bg-gray-100 rounded-full px-3 py-1.5 text-xs text-gray-400">请输入...</div>
+                           <div className="flex-1 bg-gray-100 rounded-full px-3 py-1.5 text-xs text-gray-400">{t('basic.inputPlaceholder')}</div>
                            <button className="ml-2 text-blue-600"><MessageCircle size={20} /></button>
                         </div>
                       </div>
                    </div>
                </div>
+            ) : currentTabId === 'faq' ? (
+               <div className="flex-1 overflow-y-auto">
+                 <FaqKnowledgeBase />
+               </div>
+            ) : currentTabId === 'doc' ? (
+               <div className="flex-1 overflow-y-auto">
+                 <DocKnowledgeBase />
+               </div>
             ) : (
                <div className="flex-1 flex flex-col items-center justify-center text-gray-400">
                   <div className="bg-white p-8 rounded-full mb-4 shadow-sm">
-                     {React.createElement(tabs.find(t => t.id === currentTabId)?.icon || Settings, { size: 40, className: 'text-gray-300' })}
+                     {React.createElement(tabs.find(tab => tab.id === currentTabId)?.icon || Settings, { size: 40, className: 'text-gray-300' })}
                   </div>
-                  <h3 className="text-lg font-medium text-gray-600">功能模块开发中</h3>
-                  <p className="text-sm mt-2">"{tabs.find(t => t.id === currentTabId)?.label}" 模块暂未开放</p>
+                  <h3 className="text-lg font-medium text-gray-600">{t('common.developing')}</h3>
+                  <p className="text-sm mt-2">"{tabs.find(tab => tab.id === currentTabId)?.label}" {t('common.notOpen')}</p>
                </div>
             )}
         </div>

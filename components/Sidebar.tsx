@@ -15,6 +15,7 @@ import {
   ChevronsRight
 } from 'lucide-react';
 import { MenuItem, Robot } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface SidebarProps {
   currentPath: string;
@@ -36,6 +37,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [expandedMenus, setExpandedMenus] = useState<string[]>(['smart-robot', 'settings', 'data']);
   const [showCreateMenu, setShowCreateMenu] = useState(false);
   const [menuPosition, setMenuPosition] = useState<{top: number, left: number} | null>(null);
+  const { t } = useLanguage();
   
   // Hover state for auto-expand when collapsed
   const [isHovered, setIsHovered] = useState(false);
@@ -83,12 +85,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
     // Only show children in Sidebar if we are in Single Robot Mode
     if (singleRobotMode && singleRobot) {
       return [
-        { id: 'bot-basic', label: '基础配置', path: `/robots/detail/${singleRobot.id}/basic` },
-        { id: 'bot-faq', label: '问答库', path: `/robots/detail/${singleRobot.id}/faq` },
-        { id: 'bot-doc', label: '文档问答', path: `/robots/detail/${singleRobot.id}/doc` },
-        { id: 'bot-task', label: '任务流', path: `/robots/detail/${singleRobot.id}/task` },
-        { id: 'bot-opt', label: '问答优化', path: `/robots/detail/${singleRobot.id}/opt` },
-        { id: 'bot-history', label: '发布记录', path: `/robots/detail/${singleRobot.id}/history` },
+        { id: 'bot-basic', label: t('tab.basic'), path: `/robots/detail/${singleRobot.id}/basic` },
+        { id: 'bot-faq', label: t('tab.faq'), path: `/robots/detail/${singleRobot.id}/faq` },
+        { id: 'bot-doc', label: t('tab.doc'), path: `/robots/detail/${singleRobot.id}/doc` },
+        { id: 'bot-task', label: t('tab.task'), path: `/robots/detail/${singleRobot.id}/task` },
+        { id: 'bot-opt', label: t('tab.opt'), path: `/robots/detail/${singleRobot.id}/opt` },
+        { id: 'bot-history', label: t('tab.history'), path: `/robots/detail/${singleRobot.id}/history` },
       ];
     }
     return undefined; 
@@ -101,57 +103,57 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const menuStructure: MenuItem[] = [
     {
       id: 'quick-start',
-      label: '快速开始',
+      label: t('sidebar.quickStart'),
       icon: Zap,
       path: '/quick-start',
       separatorAbove: true 
     },
     {
       id: 'extension-center',
-      label: '扩展中心',
+      label: t('sidebar.extensionCenter'),
       icon: LayoutGrid,
       path: '/extensions'
     },
     {
       id: 'smart-robot',
-      label: '智能机器人',
+      label: t('sidebar.smartRobot'),
       icon: Bot,
       path: smartRobotPath, 
       children: smartRobotChildren
     },
     {
       id: 'user-config',
-      label: '用户端配置',
+      label: t('sidebar.userConfig'),
       icon: Smartphone,
       path: '/user-config',
     },
     {
       id: 'settings',
-      label: '设置',
+      label: t('sidebar.settings'),
       icon: Settings,
       separatorAbove: true,
       children: [
-        { id: 'chat-settings', label: '会话设置', path: '/settings/chat' },
-        { id: 'developer-settings', label: '开发者设置', path: '/settings/dev' },
+        { id: 'chat-settings', label: t('sidebar.chatSettings'), path: '/settings/chat' },
+        { id: 'developer-settings', label: t('sidebar.devSettings'), path: '/settings/dev' },
       ]
     },
     {
       id: 'team',
-      label: '团队管理',
+      label: t('sidebar.teamManagement'),
       icon: Users,
       children: [
-        { id: 'bot-basic', label: '成员', path: '/team/members' },
-        { id: 'bot-faq', label: '分组', path: '/team/groups' },
+        { id: 'bot-basic', label: t('sidebar.members'), path: '/team/members' },
+        { id: 'bot-faq', label: t('sidebar.groups'), path: '/team/groups' },
       ]
     },
     {
       id: 'data',
-      label: '数据看板',
+      label: t('sidebar.dataDashboard'),
       icon: BarChart2,
       children: [
-        { id: 'monitor', label: '实时监控', path: '/data/monitor' },
-        { id: 'analysis', label: '数据分析', path: '/data/analysis' },
-        { id: 'chat-history', label: '会话记录', path: '/data/history' },
+        { id: 'monitor', label: t('sidebar.realTimeMonitor'), path: '/data/monitor' },
+        { id: 'analysis', label: t('sidebar.dataAnalysis'), path: '/data/analysis' },
+        { id: 'chat-history', label: t('sidebar.chatHistory'), path: '/data/history' },
       ]
     }
   ];
@@ -232,7 +234,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {subItem.label}
                 </div>
                 {/* Pro Badge */}
-                {(subItem.label.includes('文档') || subItem.label.includes('任务流')) && (
+                {(subItem.id === 'bot-doc' || subItem.id === 'bot-task') && (
                    <span className="text-[10px] bg-orange-50 text-orange-500 px-1 rounded border border-orange-100 ml-2">PRO</span>
                 )}
               </div>
@@ -275,11 +277,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               ${!isExpandedView ? 'justify-center w-10 h-10 px-0' : 'justify-between'}
             `}
             onClick={() => onNavigate('/workbench')}
-            title={!isExpandedView ? "工作台消息" : undefined}
+            title={!isExpandedView ? t('sidebar.workbenchMessages') : undefined}
           >
             <div className="flex items-center whitespace-nowrap overflow-hidden">
               <MessageSquare size={18} className={!isExpandedView ? '' : "mr-3 flex-shrink-0"} />
-              {isExpandedView && <span className="text-sm font-medium">工作台消息</span>}
+              {isExpandedView && <span className="text-sm font-medium">{t('sidebar.workbenchMessages')}</span>}
             </div>
           </div>
         </div>
@@ -292,9 +294,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               ${!isExpandedView ? 'h-10 px-0 border-0' : 'px-4'}
             `}
             onClick={() => console.log('Go to Workbench')}
-            title={!isExpandedView ? "前往工作台" : undefined}
+            title={!isExpandedView ? t('sidebar.goToWorkbench') : undefined}
           >
-            {!isExpandedView ? <Zap size={18} /> : '前往工作台'}
+            {!isExpandedView ? <Zap size={18} /> : t('sidebar.goToWorkbench')}
           </button>
         </div>
 
@@ -307,11 +309,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               ${!isExpandedView ? 'justify-center w-10 h-10 px-0' : 'justify-between'}
             `}
             onClick={() => onNavigate('/workbench-settings')}
-            title={!isExpandedView ? "工作台设置" : undefined}
+            title={!isExpandedView ? t('sidebar.workbenchSettings') : undefined}
           >
             <div className="flex items-center whitespace-nowrap overflow-hidden">
               <Settings size={18} className={!isExpandedView ? '' : "mr-3 flex-shrink-0"} />
-              {isExpandedView && <span className="text-sm font-medium">工作台设置</span>}
+              {isExpandedView && <span className="text-sm font-medium">{t('sidebar.workbenchSettings')}</span>}
             </div>
           </div>
         </div>
@@ -336,7 +338,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
             >
               <Bot size={14} className="mr-2" />
-              创建Desk智能机器人
+              {t('sidebar.createDeskRobot')}
             </button>
             <button 
               className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors flex items-center"
@@ -346,7 +348,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
             >
               <LayoutGrid size={14} className="mr-2" />
-              创建第三方机器人
+              {t('sidebar.createThirdParty')}
             </button>
         </div>
       )}

@@ -10,8 +10,10 @@ import { RealTimeMonitorPage } from './pages/RealTimeMonitor';
 import { ChatSettingsPage } from './pages/ChatSettings';
 import { SmartRobotList } from './pages/SmartRobotList';
 import { SmartRobotDetail } from './pages/SmartRobotDetail';
+import { DeskClawDetail } from './pages/DeskClawDetail';
 import { Robot, AppState, ChatSettingsProfile } from './types';
 import { X, Cloud, Server } from 'lucide-react';
+import { useLanguage } from './i18n/LanguageContext';
 
 // Mock empty pages for navigation demonstration
 const PlaceholderPage = ({ title }: { title: string }) => (
@@ -22,12 +24,14 @@ const PlaceholderPage = ({ title }: { title: string }) => (
 );
 
 const App = () => {
+  const { t } = useLanguage();
+
   // Initial State: One Default Internal Robot
   const [appState, setAppState] = useState<AppState>({
     robots: [
       { 
         id: 'int-default', 
-        name: 'Desk智能机器人', // Unified Name
+        name: t('popover.deskSmartBot'),
         type: 'internal', 
         isEnabled: true, 
         updatedAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
@@ -40,7 +44,7 @@ const App = () => {
 
   // Chat Settings Profiles State
   const [chatProfiles, setChatProfiles] = useState<ChatSettingsProfile[]>([
-    { id: 'cs-1', name: '默认全局配置', updatedAt: '2025-01-07 10:00:00' }
+    { id: 'cs-1', name: t('app.defaultProfileName'), updatedAt: '2025-01-07 10:00:00' }
   ]);
 
   const [currentPath, setCurrentPath] = useState(
@@ -61,15 +65,14 @@ const App = () => {
   };
 
   const handleInstallExtension = (extensionId: string, name: string, description?: string, config?: any) => {
-    // This logic handles adding an external robot from extension center
     const newRobot: Robot = {
       id: `ext-${Date.now()}`,
       name: name,
       description: description,
       type: 'external',
       extensionId: extensionId,
-      provider: extensionId === 'tencent-cloud' ? '腾讯云' : '自建',
-      isEnabled: false, // Default to false so user must enable it manually
+      provider: extensionId === 'tencent-cloud' ? t('app.tencentCloud') : t('app.selfBuilt'),
+      isEnabled: false,
       updatedAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
       publishedAt: '-'
     };
@@ -77,20 +80,18 @@ const App = () => {
        ...prev, 
        robots: [newRobot, ...prev.robots]
     }));
-    // Auto-expand sidebar when creating new content
     setIsSidebarCollapsed(false);
   };
 
   const handleCreateRobot = (type: 'internal' | 'external') => {
-    // Auto-expand sidebar when creating new content
     setIsSidebarCollapsed(false);
     
     if (type === 'internal') {
       const newRobot: Robot = {
         id: `int-${Date.now()}`,
-        name: 'Desk智能机器人', // Unified Name
+        name: t('robot.deskRobot'),
         type: 'internal',
-        isEnabled: false, // Default false
+        isEnabled: false,
         updatedAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
         publishedAt: '-',
         hasUnpublishedChanges: true
@@ -98,7 +99,6 @@ const App = () => {
       setAppState(prev => ({ ...prev, robots: [newRobot, ...prev.robots] }));
       setCurrentPath(`/robots/detail/${newRobot.id}`);
     } else {
-      // Show the modal to select type
       setShowExternalTypeModal(true);
     }
   };
@@ -141,38 +141,30 @@ const App = () => {
     const robotToDelete = appState.robots.find(r => r.id === id);
     if (!robotToDelete) return;
 
-    // Constraint: Must keep at least one internal robot
     if (robotToDelete.type === 'internal') {
       const internalCount = appState.robots.filter(r => r.type === 'internal').length;
       if (internalCount <= 1) {
-        alert('必须保留至少一个内部机器人，无法删除。');
+        alert(t('modal.atLeastOneInternal'));
         return;
       }
     }
 
-    if (!window.confirm(`确定要删除智能体 "${robotToDelete.name}" 吗？此操作不可恢复。`)) return;
+    if (!window.confirm(t('modal.confirmDeleteRobot').replace('{name}', robotToDelete.name))) return;
 
-    // 1. Calculate new robots list
     const newRobots = appState.robots.filter(r => r.id !== id);
     
-    // 2. Logic: If only one robot remains, automatically switch to its detail view (Single Robot Mode)
     if (newRobots.length === 1) {
        const remainingRobot = newRobots[0];
-       
        setAppState(prev => ({ 
           ...prev, 
           robots: newRobots,
           activeRobotId: remainingRobot.id
        }));
-
-       // Force navigation to the single robot view
        setCurrentPath(`/robots/detail/${remainingRobot.id}/basic`);
     } else {
-       // Otherwise just update the list
        setAppState(prev => ({ 
           ...prev, 
           robots: newRobots,
-          // If we deleted the active one, fallback to the first one or null
           activeRobotId: prev.activeRobotId === id ? (newRobots[0]?.id || null) : prev.activeRobotId
        }));
     }
@@ -184,7 +176,7 @@ const App = () => {
        const copy: Robot = {
           ...target,
           id: `${target.type}-${Date.now()}`,
-          name: `${target.name} (副本)`,
+          name: `${target.name} (${t('robot.copy')})`,
           isEnabled: false,
           updatedAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
           publishedAt: '-',
@@ -211,12 +203,11 @@ const App = () => {
     }
   };
 
-  // Chat Settings CRUD handlers
   const handleCreateChatProfile = () => {
     const newId = `cs-${Date.now()}`;
     const newProfile: ChatSettingsProfile = {
       id: newId,
-      name: '新会话配置',
+      name: t('robot.newChatProfile'),
       updatedAt: new Date().toISOString().replace('T', ' ').substring(0, 19)
     };
     setChatProfiles(prev => [newProfile, ...prev]);
@@ -228,23 +219,25 @@ const App = () => {
   };
 
   const handleDeleteChatProfile = (id: string) => {
-    // Constraint: Must keep at least one profile
     if (chatProfiles.length <= 1) {
-      alert('必须保留至少一个会话配置，无法删除。');
+      alert(t('modal.atLeastOneProfile'));
       return;
     }
     
-    if(!window.confirm('确定要删除此会话配置吗？')) return;
+    if(!window.confirm(t('modal.confirmDeleteProfile'))) return;
 
     setChatProfiles(prev => prev.filter(p => p.id !== id));
   };
 
-  // Determine Layout State
   const isSingleRobotMode = appState.robots.length === 1;
   const effectiveSidebarCollapsed = isSidebarCollapsed; 
   const mainContentMargin = effectiveSidebarCollapsed ? 'ml-16' : 'ml-64';
 
   const renderContent = () => {
+    if (currentPath === '/extensions/detail/deskclaw') {
+      return <DeskClawDetail onBack={() => setCurrentPath('/extensions')} />;
+    }
+
     if (currentPath.startsWith('/extensions/detail/')) {
        const extensionId = currentPath.split('/').pop() || '';
        const installedRobots = appState.robots.filter(r => r.extensionId === extensionId);
@@ -274,7 +267,7 @@ const App = () => {
                   onNavigateRobot={(id) => setCurrentPath(`/robots/detail/${id}`)}
                   onBack={() => setCurrentPath('/robots')}
                   activeTab={tabId}
-                  showSidebar={!isSingleRobotMode} // CHANGED: Revert to only showing sidebar if NOT single robot mode
+                  showSidebar={!isSingleRobotMode}
                 />;
        }
     }
@@ -297,7 +290,7 @@ const App = () => {
         return <SmartRobotList 
                  robots={appState.robots} 
                  onNavigateCreate={handleCreateRobot}
-                 onNavigateDetail={(id) => setCurrentPath(`/extensions/detail/${id}`)} // Navigate to extension detail for external types
+                 onNavigateDetail={(id) => setCurrentPath(`/extensions/detail/${id}`)}
                  onEditRobot={handleEditRobot}
                  onToggleRobot={handleToggleRobot}
                  onDeleteRobot={handleDeleteRobot}
@@ -327,11 +320,11 @@ const App = () => {
                  chatProfiles={chatProfiles}
                />;
       case '/workbench':
-        return <PlaceholderPage title="工作台消息" />;
+        return <PlaceholderPage title={t('placeholder.workbench')} />;
       case '/team/members':
-        return <PlaceholderPage title="团队成员" />;
+        return <PlaceholderPage title={t('placeholder.teamMembers')} />;
       case '/settings/dev':
-        return <PlaceholderPage title="开发者设置" />;
+        return <PlaceholderPage title={t('placeholder.devSettings')} />;
       default:
         if (isSingleRobotMode && currentPath === '/') {
            const robot = appState.robots[0];
@@ -373,7 +366,7 @@ const App = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
            <div className="bg-white rounded-lg shadow-xl w-[600px] overflow-hidden">
               <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-                 <h3 className="font-bold text-gray-800">选择第三方机器人类型</h3>
+                 <h3 className="font-bold text-gray-800">{t('modal.selectExternalType')}</h3>
                  <button onClick={() => setShowExternalTypeModal(false)} className="text-gray-400 hover:text-gray-600">
                    <X size={20} />
                  </button>
@@ -386,8 +379,8 @@ const App = () => {
                     <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-4">
                        <Cloud size={24} />
                     </div>
-                    <h4 className="font-bold text-gray-800 mb-2">腾讯云智能体开发平台</h4>
-                    <p className="text-xs text-gray-500">腾讯云官方智能体平台，通过 API Key 授权使用。</p>
+                    <h4 className="font-bold text-gray-800 mb-2">{t('modal.tencentCloud')}</h4>
+                    <p className="text-xs text-gray-500">{t('modal.tencentCloudDesc')}</p>
                  </div>
 
                  <div 
@@ -397,8 +390,8 @@ const App = () => {
                     <div className="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4">
                        <Server size={24} />
                     </div>
-                    <h4 className="font-bold text-gray-800 mb-2">自建机器人</h4>
-                    <p className="text-xs text-gray-500">接入本地或私有云搭建的机器人，通过 Webhook 对接。</p>
+                    <h4 className="font-bold text-gray-800 mb-2">{t('modal.selfBuilt')}</h4>
+                    <p className="text-xs text-gray-500">{t('modal.selfBuiltDesc')}</p>
                  </div>
               </div>
            </div>
@@ -410,7 +403,7 @@ const App = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white rounded-lg shadow-xl w-[600px] max-w-[90%] overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-               <h3 className="font-bold text-gray-800">配置第三方机器人 - {editingRobot.name}</h3>
+               <h3 className="font-bold text-gray-800">{t('modal.editExternal')} - {editingRobot.name}</h3>
                <button onClick={() => setEditingRobot(null)} className="text-gray-400 hover:text-gray-600">
                  <X size={20} />
                </button>
@@ -418,10 +411,10 @@ const App = () => {
             
             <div className="p-8 space-y-6">
                <div className="bg-blue-50 border border-blue-100 text-blue-700 px-4 py-2 rounded text-sm">
-                 修改下方配置将直接影响线上服务，请谨慎操作。
+                 {t('modal.editWarning')}
                </div>
                <div>
-                 <label className="block text-sm font-medium text-gray-700 mb-1">配置名称</label>
+                 <label className="block text-sm font-medium text-gray-700 mb-1">{t('modal.configName')}</label>
                  <input 
                    type="text" 
                    defaultValue={editingRobot.name}
@@ -448,13 +441,13 @@ const App = () => {
                 }}
                 className="px-6 py-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 font-medium text-sm shadow-sm"
               >
-                保存修改
+                {t('modal.saveChanges')}
               </button>
               <button 
                 onClick={() => setEditingRobot(null)}
                 className="px-6 py-2 bg-white border border-gray-300 text-gray-700 rounded-full hover:bg-gray-50 font-medium text-sm"
               >
-                取消
+                {t('modal.cancel')}
               </button>
             </div>
           </div>

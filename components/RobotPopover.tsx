@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Power, Bot, Server, PlusCircle, Check, AlertCircle, ChevronRight, ChevronLeft } from 'lucide-react';
 import { Robot } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface RobotPopoverProps {
   isOpen: boolean;
@@ -15,12 +16,6 @@ interface RobotPopoverProps {
   onNavigateToExtensions: () => void;
 }
 
-const INTERNAL_ROBOTS: Robot[] = [
-  { id: 'int-1', name: '售前机器人', type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
-  { id: 'int-2', name: '售后机器人', type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
-  { id: 'int-3', name: '夜间值班', type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
-];
-
 export const RobotPopover: React.FC<RobotPopoverProps> = ({
   isOpen,
   onClose,
@@ -33,6 +28,13 @@ export const RobotPopover: React.FC<RobotPopoverProps> = ({
   externalRobots,
   onNavigateToExtensions
 }) => {
+  const { t } = useLanguage();
+
+  const INTERNAL_ROBOTS: Robot[] = [
+    { id: 'int-1', name: t('popover.preSalesBot'), type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
+    { id: 'int-2', name: t('popover.afterSalesBot'), type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
+    { id: 'int-3', name: t('popover.nightShiftBot'), type: 'internal', isEnabled: true, updatedAt: '2024-01-01 00:00:00' },
+  ];
   // Navigation state for External Robots: 'list-providers' | 'list-instances'
   const [viewLevel, setViewLevel] = useState<'providers' | 'instances'>('providers');
   const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
@@ -44,7 +46,7 @@ export const RobotPopover: React.FC<RobotPopoverProps> = ({
     const key = robot.extensionId || 'unknown';
     if (!acc[key]) {
       acc[key] = {
-        name: robot.provider || '未知',
+        name: robot.provider || t('popover.unknown'),
         robots: []
       };
     }
@@ -68,7 +70,7 @@ export const RobotPopover: React.FC<RobotPopoverProps> = ({
       return (
         <div className="text-center py-6">
           <AlertCircle className="mx-auto text-gray-300 mb-2" size={32} />
-          <p className="text-xs text-gray-500 mb-3">暂无第三方机器人</p>
+          <p className="text-xs text-gray-500 mb-3">{t('popover.noExternalBot')}</p>
           <button 
             onClick={() => {
               onNavigateToExtensions();
@@ -77,7 +79,7 @@ export const RobotPopover: React.FC<RobotPopoverProps> = ({
             className="text-xs text-blue-600 border border-blue-200 bg-blue-50 px-3 py-1.5 rounded hover:bg-blue-100 flex items-center mx-auto"
           >
             <PlusCircle size={12} className="mr-1" />
-            去扩展中心创建
+            {t('popover.goToExtCreate')}
           </button>
         </div>
       );
@@ -115,7 +117,7 @@ export const RobotPopover: React.FC<RobotPopoverProps> = ({
             className="flex items-center text-xs text-gray-500 hover:text-blue-600 mb-2 px-1"
           >
             <ChevronLeft size={12} className="mr-1" />
-            返回上一级
+            {t('popover.backToPrevious')}
           </button>
           <div className="space-y-1">
             {group.robots.map(robot => (
@@ -148,7 +150,7 @@ export const RobotPopover: React.FC<RobotPopoverProps> = ({
     >
       {/* Header with Enable Switch */}
       <div className="p-4 bg-gray-50 border-b border-gray-100 flex justify-between items-center">
-        <span className="font-semibold text-gray-700">机器人状态</span>
+        <span className="font-semibold text-gray-700">{t('popover.robotStatus')}</span>
         
         {/* New Switch Style */}
         <div className="bg-gray-200 p-0.5 rounded-lg flex items-center">
@@ -156,13 +158,13 @@ export const RobotPopover: React.FC<RobotPopoverProps> = ({
              onClick={() => onToggleEnabled(true)}
              className={`px-3 py-1 text-xs rounded-md transition-all shadow-sm ${isEnabled ? 'bg-white text-green-600 font-medium' : 'text-gray-500 hover:text-gray-700'}`}
            >
-             启用
+             {t('popover.enable')}
            </button>
            <button 
              onClick={() => onToggleEnabled(false)}
              className={`px-3 py-1 text-xs rounded-md transition-all shadow-sm ${!isEnabled ? 'bg-white text-red-500 font-medium' : 'text-gray-500 hover:text-gray-700'}`}
            >
-             停用
+             {t('popover.disable')}
            </button>
         </div>
       </div>
@@ -178,13 +180,13 @@ export const RobotPopover: React.FC<RobotPopoverProps> = ({
               }}
               className={`text-sm pb-1 font-medium transition-colors ${selectedType === 'internal' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
             >
-              Desk智能机器人
+              {t('popover.deskSmartBot')}
             </button>
             <button
               onClick={() => onSelectType('external')}
               className={`text-sm pb-1 font-medium transition-colors ${selectedType === 'external' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
             >
-              第三方机器人
+              {t('popover.thirdPartyBot')}
             </button>
           </div>
 
@@ -216,8 +218,8 @@ export const RobotPopover: React.FC<RobotPopoverProps> = ({
       ) : (
         <div className="p-8 text-center text-gray-400">
           <Power size={48} className="mx-auto mb-3 opacity-20" />
-          <p className="text-sm">机器人已停用</p>
-          <p className="text-xs mt-1 text-gray-400">启用后可配置详细功能</p>
+          <p className="text-sm">{t('popover.robotDisabled')}</p>
+          <p className="text-xs mt-1 text-gray-400">{t('popover.enableToConfig')}</p>
         </div>
       )}
     </div>
